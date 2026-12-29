@@ -175,7 +175,7 @@
       reiniciarVoz();
       cargarShowersVoz();
       iniciarMotorOido();
-      reanudarOido(); // arranca el micro desde el inicio para oír "Lilo, despierta"
+      reanudarOido();
     }
 
     function cambiarVistaVoz(idVista, btn) {
@@ -285,8 +285,7 @@
         });
       } catch (e) { document.getElementById('listaShowers').textContent = "Error al cargar vestidores."; }
     }
-
-    function tocarShower(idx) {
+        function tocarShower(idx) {
       const item = vestidores[idx];
       liloDespierta = true; equiposEnChoque = []; columnasEnChoque = [];
       estado = { paso: 2, team: item.team, dugout: item.dugout, modo: "", batter: "", cols: item.columnas || [] };
@@ -424,4 +423,110 @@
         estado.paso = 2.5; pintarMarcador();
         logChat(`Modo ${estado.modo}. ¿Quieres escuchar el Shower Caddy antes de elegir la caja de bateo?`, "lilo", true);
       } else if (estado.paso === 2.5) {
-        estado.paso =
+        estado.paso = 3;
+        if (cmd.startsWith("si") || cmd.includes("shower") || cmd.includes("claro") || cmd.includes("dime")) {
+          logChat(`Shower Caddy: ${estado.cols.join(", ") || "sin columnas"}. ¿Qué columna va a la caja de bateo?`, "lilo", true);
+        } else logChat("¿Qué columna va a la caja de bateo?", "lilo", true);
+      } else if (estado.paso === 3) {
+        try {
+          const res = await llamarGAS('detectarHawker', { team: estado.team, dugout: estado.dugout, nombreColumna: texto });
+          if (res.estado === "ninguna") logChat(`No encuentro ${texto} en este Shower Caddy.`, "lilo", true);
+          else if (res.estado === "unica") confirmarColumnaVoz(res.columna);
+          else if (res.estado === "hawker") {
+            columnasEnChoque = res.opciones; estado.paso = 3.5;
+            logChat(`Hawker: hay columnas parecidas, ${res.opciones.join(" o ")}. ¿Cuál ponemos al bat?`, "lilo", true);
+          }
+        } catch (e) { logChat("Error de red al buscar columna.", "lilo", true); }
+      } else if (estado.paso === 3.5) {
+        const elegida = columnasEnChoque.find(c => normM(c).includes(cmd) || cmd.includes(normM(c)));
+        if (!elegida) { logChat(`Dime cuál ponemos al bat: ${columnasEnChoque.join(" o ")}.`, "lilo", true); return; }
+        confirmarColumnaVoz(elegida);
+      } else if (estado.paso === 4) {
+        const jugada = construirJugadaVoz(texto);
+        logChat("Consultando...", "lilo", false);
+        try {
+          const res = await llamarGAS('ejecutarJugadaLilo', { jugada });
+          logChat(res.respuesta || res, "lilo", true);
+        } catch (e) { logChat("Error de red al consultar.", "lilo", true); }
+      }
+    }
+
+    async function confirmarColumnaVoz(col) {
+      columnasEnChoque = []; estado.batter = col; estado.paso = 4; pintarMarcador();
+      try {
+        const res = await llamarGAS('ejecutarJugadaLilo', {
+          jugada: { fraseOriginal: col, modo: "muestra", team: estado.team, dugout: estado.dugout, cajaBateo: estado.batter }
+        });
+        const ayuda = estado.modo === "detective" ? "Dime qué buscamos y qué dato quieres." : "Dime qué cálculo hago: contar, listar, suma o promedio.";
+        logChat(`${res.respuesta} ${ayuda}`, "lilo", true);
+      } catch (e) { logChat("Error de red al confirmar columna.", "lilo", true); }
+    }
+
+    function construirJugadaVoz(texto) {
+      const base = { fraseOriginal: texto, modo: estado.modo, team: estado.team, dugout: estado.dugout, cajaBateo: estado.batter, filtroCol: "", filtroVal: "" };
+      if (estado.modo === "detective") {
+        let limpio = texto.replace(/\b(dime su|quiero su|dame su|su|sus|dime|quiero)\b/gi, ":");
+        const partes = limpio.split(":");
+        base.valor = (partes[0] || "").trim();
+        base.atrapar = partes[1] ? partes[1].split(/,| y /i).map(s => s.trim()).filter(Boolean) : [];
+      } else {
+        const partesDonde = texto.split(/donde/i);
+        const palabras = partesDonde[0].trim().split(" ");
+        base.operacion = palabras[0];
+        base.valor = palabras.slice(1).join(" ").trim();
+        if (partesDonde[1]) {
+          const cond = partesDonde[1].split(/sea|es|=/i);
+          if (cond.length >= 2) { base.filtroCol = cond[0].trim(); base.filtroVal = cond[1].trim(); }
+        }
+      }
+      return base;
+    }
+
+    async function ejecutarRosterVoz(terminoHablado) {
+      const q = terminoHablado || document.getElementById('txtRosterVoz').value.trim();
+      if (!q) return;
+      const cont = document.getElementById('resultadosRosterVoz');
+      cont.textContent = "⏳ Barriendo todos los Teams y Dugouts...";
+      try {
+        const res = await llamarGAS('buscarEnRoster', { termino: q });
+        if (!Array.isArray(res) || !res.length) {
+          cont.textContent = `Sin coincidencias globales para "${q}".`;
+          logChat(`No encontré a ${q} en ningún equipo.`, "lilo", true);
+          return;
+        }
+        cont.innerHTML = "";
+        res.forEach(grupo => {
+          const card = document.createElement('div'); card.className = 'card-shower';
+          const top = document.createElement('div'); top.className = 'card-top';
+          const s1 = document.createElement('span'); s1.style.color = '#4ecca3';
+          s1.textContent = `${grupo.team} — ${grupo.dugout} (${grupo.cantidad})`;
+          top.appendChild(s1);
+          if (grupo.twins) {
+            const badge = document.createElement('span'); badge.className = 'badge-twins'; badge.textContent = '👯 I have twins';
+            top.appendChild(badge);
+          }
+          card.appendChild(top);
+          (grupo.filas || []).forEach(f => {
+            const fila = document.createElement('div'); fila.className = 'fila-roster'; fila.textContent = f;
+            card.appendChild(fila);
+          });
+          cont.appendChild(card);
+        });
+        const resumenVerdes = res.map(g => `${g.team} ${g.dugout} con ${g.cantidad} ${g.twins ? 'gemelos' : 'resultado'}`).join("; ");
+        logChat(`Encontré a ${q} en: ${resumenVerdes}. ¡A por ellos en la pantalla, tío!`, "lilo", true, true);
+      } catch (e) {
+        cont.textContent = "Error de red al buscar en roster.";
+        logChat("Error de red al buscar en roster.", "lilo", true);
+      }
+    }
+
+    window.onload = () => {
+      if (sessionPin) {
+        document.getElementById('loginEspejo').style.display = 'none';
+        document.getElementById('appLilo').style.display = 'block';
+        iniciarApp();
+      }
+    };
+  </script>
+</body>
+</html>
