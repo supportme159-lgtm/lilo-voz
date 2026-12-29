@@ -7,8 +7,6 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #6b7280; color: #f0f0f8; padding: 10px; display: flex; justify-content: center; }
-    
-    /* LOGIN ESPEJO FONDO GRIS */
     #loginEspejo { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 95vh; width: 100%; max-width: 420px; text-align: center; }
     #loginEspejo img { width: 100%; max-width: 320px; border-radius: 16px; margin-bottom: 18px; box-shadow: 0 0 25px rgba(0,0,0,0.4); }
     .pin-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 16px; }
@@ -16,8 +14,6 @@
     .pin-box:focus { outline: none; border-color: #4ecca3; box-shadow: 0 0 12px rgba(78, 204, 163, 0.5); }
     .btn-login { width: 100%; max-width: 260px; padding: 13px; background: #e94560; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }
     #loginMsg { margin-top: 12px; font-size: 13px; font-weight: bold; min-height: 20px; color: #ffb703; }
-
-    /* APP LILO VOZ */
     #appLilo { display: none; width: 100%; max-width: 520px; }
     header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid #26263d; margin-bottom: 8px; }
     header h1 { font-size: 15px; color: #ff5e7e; display: flex; align-items: center; gap: 6px; }
@@ -31,6 +27,13 @@
     .m-tab.activa { background: #e94560; color: #fff; border-color: #e94560; }
     .vista-micro { display: none; }
     .vista-micro.activa { display: block; }
+    .pitch-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; background: #161626; border: 1px solid #2e2e4a; border-radius: 12px; min-height: 420px; text-align: center; }
+    .pelotero-btn { width: 180px; height: 180px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 0 20px rgba(0,0,0,0.4); transition: transform 0.2s, box-shadow 0.2s; margin-bottom: 20px; overflow: hidden; border: 4px solid #3a3f4b; }
+    .pelotero-btn img { width: 90%; height: auto; }
+    .pelotero-btn.escuchando { border-color: #4ecca3; box-shadow: 0 0 35px rgba(78, 204, 163, 0.8); transform: scale(1.05); }
+    .pelotero-btn.apagado { filter: grayscale(100%); opacity: 0.6; }
+    .estado-texto { font-size: 20px; font-weight: bold; color: #ffb703; margin-bottom: 8px; }
+    .discurso-texto { font-size: 14px; color: #9a9ab8; font-style: italic; }
     .marcador { background: #161626; border: 1px solid #2e2e4a; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
     .marcador-fila { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; }
     .marcador-fila span { color: #4ecca3; font-weight: bold; }
@@ -70,8 +73,7 @@
     <button class="btn-login" onclick="validarPin()">SCORE</button>
     <div id="loginMsg"></div>
   </div>
-
-  <div id="appLilo">
+    <div id="appLilo">
     <header>
       <h1>🎙️ Lilo Voz <span id="badgeOido" class="estado-oído">😴 Adormilada</span></h1>
       <div class="header-btns">
@@ -80,14 +82,24 @@
       </div>
     </header>
     <div class="micro-tabs">
-      <div class="m-tab activa" id="tabJuegoBtn" onclick="cambiarVistaVoz('vistaJuego', this)">💬 Juego (Chat)</div>
-      <div class="m-tab" id="tabRosterBtn" onclick="cambiarVistaVoz('vistaRoster', this)">🔍 Roster (Global)</div>
+      <div class="m-tab activa" id="tabPitchBtn" onclick="cambiarVistaVoz('vistaPitch', this)">🎤 Pitch (Voz)</div>
+      <div class="m-tab" id="tabJuegoBtn" onclick="cambiarVistaVoz('vistaJuego', this)">💬 Juego (Chat)</div>
+      <div class="m-tab" id="tabRosterBtn" onclick="cambiarVistaVoz('vistaRoster', this)">🔍 Roster</div>
     </div>
-    <div id="vistaJuego" class="vista-micro activa">
+    <div id="vistaPitch" class="vista-micro activa">
+      <div class="pitch-screen">
+        <div class="pelotero-btn apagado" id="btnPelotero" onclick="togglePitch()">
+          <img src="pelotero.png" alt="Pelotero Lilo">
+        </div>
+        <div class="estado-texto" id="estadoTexto">😴 Lilo Apagada</div>
+        <div class="discurso-texto" id="discursoTexto">Toca al pelotero o di "Lilo, despierta".</div>
+      </div>
+    </div>
+    <div id="vistaJuego" class="vista-micro">
       <div class="marcador">
         <div class="marcador-fila"><div>Team: <span id="mTeam">—</span></div><div>Dugout: <span id="mDugout">—</span></div></div>
         <div class="marcador-fila"><div>🏏 Batter Up: <span id="mBatter" class="batter">—</span></div><div style="color:#9a9ab8; font-size:11px;" id="mRol">Rol: —</div></div>
-        <div class="cols-mini" id="mCols">Toca 🎤 y di: "Lilo, despierta"</div>
+        <div class="cols-mini" id="mCols">Di "Lilo, despierta" o toca un equipo</div>
       </div>
       <div class="seccion-label">🚿 Showers (Toca para activar)</div>
       <div id="listaShowers" class="showers-grid">Cargando...</div>
@@ -99,7 +111,7 @@
       </div>
     </div>
     <div id="vistaRoster" class="vista-micro">
-      <div class="seccion-label">🔍 Rastreo Global</div>
+      <div class="seccion-label">🔍 Rastreo Global en Todos los Teams</div>
       <div class="input-row">
         <input type="text" id="txtRosterVoz" placeholder="Nombre, CURP, correo..." onkeydown="if(event.key==='Enter') ejecutarRosterVoz()">
         <button class="btn-send" onclick="ejecutarRosterVoz()">Buscar</button>
@@ -110,6 +122,8 @@
 
   <script>
     const GAS_URL = "https://script.google.com/macros/s/AKfycbwU5iQkKbdu3QM_INQBQ4Wxvw2qznTAgA230OuLHf9AkGo_QkFYveTjvbh5rzVSsQts/exec";
+    let sessionPin = sessionStorage.getItem("liloPin") || "";
+
     const boxes = ['d1','d2','d3','d4'];
     boxes.forEach((id, i) => {
       const el = document.getElementById(id);
@@ -134,8 +148,11 @@
           body: JSON.stringify({ accion: 'validarPin', pin }),
           headers: { 'Content-Type': 'text/plain;charset=utf-8' }
         });
+        if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         if (data.ok) {
+          sessionPin = pin;
+          sessionStorage.setItem("liloPin", pin);
           document.getElementById('loginEspejo').style.display = 'none';
           document.getElementById('appLilo').style.display = 'block';
           iniciarApp();
@@ -148,17 +165,7 @@
         msg.style.color = "#ff2a2a"; msg.textContent = "Error de red al validar";
       }
     }
-
-    async function llamarGAS(accion, params = {}) {
-      const res = await fetch(GAS_URL, {
-        method: 'POST',
-        body: JSON.stringify({ accion, ...params }),
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' }
-      });
-      return await res.json();
-    }
-
-    let vestidores = [], equiposEnChoque = [], columnasEnChoque = [];
+        let vestidores = [], equiposEnChoque = [], columnasEnChoque = [];
     let estado = { paso: 0, team: "", dugout: "", modo: "", batter: "", cols: [] };
     let liloDespierta = false, vozActiva = true;
     let reconocimiento = null, escuchandoAhora = false, hablandoAhora = false;
@@ -168,6 +175,7 @@
       reiniciarVoz();
       cargarShowersVoz();
       iniciarMotorOido();
+      reanudarOido(); // arranca el micro desde el inicio para oír "Lilo, despierta"
     }
 
     function cambiarVistaVoz(idVista, btn) {
@@ -176,17 +184,45 @@
       document.getElementById(idVista).classList.add('activa');
       btn.classList.add('activa');
     }
+
+    function togglePitch() {
+      liloDespierta = !liloDespierta;
+      const btn = document.getElementById('btnPelotero');
+      const estadoTxt = document.getElementById('estadoTexto');
+      const discurso = document.getElementById('discursoTexto');
+      if (liloDespierta) {
+        btn.classList.remove('apagado'); btn.classList.add('escuchando');
+        estadoTxt.textContent = "🎙️ Lilo Escuchando";
+        discurso.textContent = "¡Play ball! Lilo en línea. Habla ahora...";
+        liloHabla("¡Play ball! Lilo en línea.", true);
+        if (!reconocimiento) iniciarMotorOido();
+        reanudarOido();
+      } else {
+        btn.classList.remove('escuchando'); btn.classList.add('apagado');
+        estadoTxt.textContent = "😴 Lilo Apagada";
+        discurso.textContent = "Buen juego. Hasta la próxima.";
+        liloHabla("Buen juego.", true);
+        if (reconocimiento && escuchandoAhora) { try { reconocimiento.stop(); } catch(e) {} }
+        actualizarBadgeOido("😴 Adormilada", "");
+      }
+    }
+
+    function actualizarBadgeOido(texto, clase) {
+      const b = document.getElementById('badgeOido');
+      b.innerText = texto; b.className = 'estado-oído ' + (clase || '');
+    }
+
     function alternarVoz() {
       vozActiva = !vozActiva;
       document.getElementById('btnVozMute').innerText = vozActiva ? "🔊" : "🔇";
       if (!vozActiva) window.speechSynthesis.cancel();
     }
-    function actualizarBadgeOido(texto, clase) {
-      const b = document.getElementById('badgeOido');
-      b.innerText = texto; b.className = 'estado-oído ' + (clase || '');
-    }
+
     function liloHabla(texto, omitirResumen) {
-      if (!vozActiva || !('speechSynthesis' in window)) { reanudarOido(); return; }
+      if (!vozActiva || !('speechSynthesis' in window)) {
+        if (liloDespierta) reanudarOido();
+        return;
+      }
       hablandoAhora = true;
       if (reconocimiento && escuchandoAhora) { try { reconocimiento.stop(); } catch (e) {} }
       window.speechSynthesis.cancel();
@@ -194,11 +230,12 @@
       if (!omitirResumen && textoParaLeer.length > 220) textoParaLeer = "¡Oh cielos! Hay demasiados datos aquí, ve a la pantalla y ayúdame.";
       const utter = new SpeechSynthesisUtterance(textoParaLeer);
       utter.lang = 'es-MX'; utter.pitch = 1.18; utter.rate = 1.08;
-      const timeoutTTS = setTimeout(() => { hablandoAhora = false; reanudarOido(); }, 8000);
-      utter.onend = () => { clearTimeout(timeoutTTS); hablandoAhora = false; setTimeout(reanudarOido, 450); };
-      utter.onerror = () => { clearTimeout(timeoutTTS); hablandoAhora = false; setTimeout(reanudarOido, 500); };
+      const timeoutTTS = setTimeout(() => { hablandoAhora = false; if (liloDespierta) reanudarOido(); }, 8000);
+      utter.onend = () => { clearTimeout(timeoutTTS); hablandoAhora = false; if (liloDespierta) setTimeout(reanudarOido, 450); };
+      utter.onerror = () => { clearTimeout(timeoutTTS); hablandoAhora = false; if (liloDespierta) setTimeout(reanudarOido, 500); };
       window.speechSynthesis.speak(utter);
     }
+
     function logChat(txt, tipo, hablar = false, omitirResumen = false) {
       const box = document.getElementById('chatBox');
       const d = document.createElement('div');
@@ -209,13 +246,26 @@
       box.scrollTop = box.scrollHeight;
       if (hablar && tipo === 'lilo') liloHabla(txt, omitirResumen);
     }
+
     function pintarMarcador() {
       document.getElementById('mTeam').textContent = estado.team || "—";
       document.getElementById('mDugout').textContent = estado.dugout || "—";
       document.getElementById('mBatter').textContent = estado.batter || "—";
       document.getElementById('mRol').textContent = "Rol: " + (estado.modo || "—");
-      document.getElementById('mCols').textContent = estado.cols.length ? "Cols: " + estado.cols.join(" | ") : "Toca 🎤 y di: 'Lilo, despierta'";
+      document.getElementById('mCols').textContent = estado.cols.length ? "Cols: " + estado.cols.join(" | ") : "Di 'Lilo, despierta' o toca un equipo";
     }
+
+    async function llamarGAS(accion, params = {}) {
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        body: JSON.stringify({ accion, pin: sessionPin, ...params }),
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const text = await res.text();
+      try { return JSON.parse(text); } catch (e) { throw new Error("Respuesta no JSON"); }
+    }
+
     async function cargarShowersVoz() {
       try {
         const res = await llamarGAS('obtenerShowers', {});
@@ -235,6 +285,7 @@
         });
       } catch (e) { document.getElementById('listaShowers').textContent = "Error al cargar vestidores."; }
     }
+
     function tocarShower(idx) {
       const item = vestidores[idx];
       liloDespierta = true; equiposEnChoque = []; columnasEnChoque = [];
@@ -244,14 +295,16 @@
       document.getElementById('chatBox').innerHTML = "";
       logChat(`Dugout ${item.dugout} (${item.team}) en el campo. ¿Modo Detective o Científico?`, "lilo", true);
     }
+
     function reiniciarVoz() {
       liloDespierta = false; actualizarBadgeOido("😴 Adormilada", "");
       equiposEnChoque = []; columnasEnChoque = [];
       estado = { paso: 0, team: "", dugout: "", modo: "", batter: "", cols: [] };
       document.getElementById('chatBox').innerHTML = "";
       pintarMarcador();
-      logChat("Toca el micrófono 🎤 una vez para activar el oído, luego di: 'Lilo, despierta'.", "lilo", false);
+      logChat("Toca el micrófono 🎤 o di: 'Lilo, despierta'.", "lilo", false);
     }
+
     function iniciarMotorOido() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) { logChat("Este navegador no soporta reconocimiento de voz. Usa Chrome.", "lilo"); return; }
@@ -265,7 +318,7 @@
       reconocimiento.onend = () => {
         escuchandoAhora = false;
         document.getElementById('btnMic').classList.remove('activo');
-        setTimeout(reanudarOido, 400);
+        if (liloDespierta) setTimeout(reanudarOido, 400);
       };
       reconocimiento.onerror = (e) => {
         escuchandoAhora = false; hablandoAhora = false;
@@ -275,13 +328,14 @@
           logChat("El navegador bloqueó el micrófono. Revisa permisos.", "lilo");
           return;
         }
-        setTimeout(reanudarOido, 800);
+        if (liloDespierta) setTimeout(reanudarOido, 800);
       };
       reconocimiento.onresult = (evento) => {
         const transcript = evento.results[0][0].transcript.trim();
         if (transcript) procesarEntrada(transcript, true);
       };
     }
+
     function activarOidoManual() {
       if (!reconocimiento) iniciarMotorOido();
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
@@ -289,10 +343,12 @@
       if (escuchandoAhora) { try { reconocimiento.stop(); } catch (e) {} escuchandoAhora = false; }
       setTimeout(reanudarOido, 300);
     }
+
     function reanudarOido() {
       if (!reconocimiento || hablandoAhora || escuchandoAhora) return;
       try { reconocimiento.start(); } catch (e) { setTimeout(reanudarOido, 600); }
     }
+
     function enviarManual() {
       const inp = document.getElementById('txtInput');
       const val = inp.value.trim(); if (!val) return;
@@ -311,6 +367,7 @@
       if (cmd.includes("lilo descansa") || cmd.includes("descansa lilo") || cmd.includes("duerme lilo")) {
         liloDespierta = false; actualizarBadgeOido("😴 Adormilada", "");
         logChat(texto, "user"); logChat("Okay, aquí me quedo calladita.", "lilo", true);
+        if (reconocimiento && escuchandoAhora) { try { reconocimiento.stop(); } catch (e) {} }
         return;
       }
       if (vinoPorVoz && !liloDespierta) return;
@@ -367,60 +424,4 @@
         estado.paso = 2.5; pintarMarcador();
         logChat(`Modo ${estado.modo}. ¿Quieres escuchar el Shower Caddy antes de elegir la caja de bateo?`, "lilo", true);
       } else if (estado.paso === 2.5) {
-        estado.paso = 3;
-        if (cmd.startsWith("si") || cmd.includes("shower") || cmd.includes("claro") || cmd.includes("dime")) {
-          logChat(`Shower Caddy: ${estado.cols.join(", ") || "sin columnas"}. ¿Qué columna va a la caja de bateo?`, "lilo", true);
-        } else logChat("¿Qué columna va a la caja de bateo?", "lilo", true);
-      } else if (estado.paso === 3) {
-        try {
-          const res = await llamarGAS('detectarHawker', { team: estado.team, dugout: estado.dugout, nombreColumna: texto });
-          if (res.estado === "ninguna") logChat(`No encuentro ${texto} en este Shower Caddy.`, "lilo", true);
-          else if (res.estado === "unica") confirmarColumnaVoz(res.columna);
-          else if (res.estado === "hawker") {
-            columnasEnChoque = res.opciones; estado.paso = 3.5;
-            logChat(`Hawker: hay columnas parecidas, ${res.opciones.join(" o ")}. ¿Cuál ponemos al bat?`, "lilo", true);
-          }
-        } catch (e) { logChat("Error de red al buscar columna.", "lilo", true); }
-      } else if (estado.paso === 3.5) {
-        const elegida = columnasEnChoque.find(c => normM(c).includes(cmd) || cmd.includes(normM(c)));
-        if (!elegida) { logChat(`Dime cuál ponemos al bat: ${columnasEnChoque.join(" o ")}.`, "lilo", true); return; }
-        confirmarColumnaVoz(elegida);
-      } else if (estado.paso === 4) {
-        const jugada = construirJugadaVoz(texto);
-        logChat("Consultando...", "lilo", false);
-        try {
-          const res = await llamarGAS('ejecutarJugadaLilo', { jugada });
-          logChat(res.respuesta || res, "lilo", true);
-        } catch (e) { logChat("Error de red al consultar.", "lilo", true); }
-      }
-    }
-
-    async function confirmarColumnaVoz(col) {
-      columnasEnChoque = []; estado.batter = col; estado.paso = 4; pintarMarcador();
-      try {
-        const res = await llamarGAS('ejecutarJugadaLilo', {
-          jugada: { fraseOriginal: col, modo: "muestra", team: estado.team, dugout: estado.dugout, cajaBateo: estado.batter }
-        });
-        const ayuda = estado.modo === "detective" ? "Dime qué buscamos y qué dato quieres." : "Dime qué cálculo hago: contar, listar, suma o promedio.";
-        logChat(`${res.respuesta} ${ayuda}`, "lilo", true);
-      } catch (e) { logChat("Error de red al confirmar columna.", "lilo", true); }
-    }
-
-    function construirJugadaVoz(texto) {
-      const base = { fraseOriginal: texto, modo: estado.modo, team: estado.team, dugout: estado.dugout, cajaBateo: estado.batter, filtroCol: "", filtroVal: "" };
-      if (estado.modo === "detective") {
-        let limpio = texto.replace(/\b(dime su|quiero su|dame su|su|sus|dime|quiero)\b/gi, ":");
-        const partes = limpio.split(":");
-        base.valor = (partes[0] || "").trim();
-        base.atrapar = partes[1] ? partes[1].split(/,| y /i).map(s => s.trim()).filter(Boolean) : [];
-      } else {
-        const partesDonde = texto.split(/donde/i);
-        const palabras = partesDonde[0].trim().split(" ");
-        base.operacion = palabras[0];
-        base.valor = palabras.slice(1).join(" ").trim();
-        if (partesDonde[1]) {
-          const cond = partesDonde[1].split(/sea|es|=/i);
-          if (cond.length >= 2) { base.filtroCol = cond[0].trim(); base.filtroVal = cond[1].trim(); }
-        }
-      }
-      return
+        estado.paso =
