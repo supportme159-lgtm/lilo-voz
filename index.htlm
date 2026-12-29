@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0d0d16; color: #f0f0f8; padding: 10px; }
+    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid #26263d; margin-bottom: 8px; }
+    header h1 { font-size: 15px; color: #ff5e7e; display: flex; align-items: center; gap: 6px; }
+    .estado-oído { font-size: 10px; padding: 3px 7px; border-radius: 10px; background: #23233a; color: #9a9ab8; border: 1px solid #353552; }
+    .estado-oído.despierta { background: #14362d; color: #4ecca3; border-color: #4ecca3; }
+    .estado-oído.escuchando { background: #3b1722; color: #ff5e7e; border-color: #ff5e7e; }
+    .header-btns { display: flex; gap: 5px; }
+    .btn-refresh { background: #23233a; color: #4ecca3; border: 1px solid #4ecca3; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; cursor: pointer; }
+    .micro-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .m-tab { flex: 1; padding: 8px; background: #161626; color: #9a9ab8; border: 1px solid #2e2e4a; border-radius: 8px; font-size: 12px; font-weight: bold; text-align: center; cursor: pointer; }
+    .m-tab.activa { background: #e94560; color: #fff; border-color: #e94560; }
+    .vista-micro { display: none; }
+    .vista-micro.activa { display: block; }
+    .marcador { background: #161626; border: 1px solid #2e2e4a; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+    .marcador-fila { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; }
+    .marcador-fila span { color: #4ecca3; font-weight: bold; }
+    .batter { color: #ffb703 !important; }
+    .cols-mini { font-size: 11px; color: #9a9ab8; }
+    .seccion-label { font-size: 10px; text-transform: uppercase; color: #9a9ab8; margin-bottom: 6px; letter-spacing: 0.5px; }
+    .showers-grid { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; max-height: 110px; overflow-y: auto; }
+    .card-shower { background: #161626; border: 1px solid #2a2a42; border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+    .card-shower.activa { border-color: #4ecca3; background: #1a2232; }
+    .card-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: bold; color: #fff; }
+    .card-team { font-size: 10px; color: #ff5e7e; background: #261826; padding: 2px 6px; border-radius: 5px; }
+    .card-cols { font-size: 11px; color: #4ecca3; margin-top: 3px; }
+    .chat-box { background: #161626; border: 1px solid #2a2a42; border-radius: 10px; padding: 10px; height: 175px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; margin-bottom: 8px; }
+    .msg { padding: 7px 10px; border-radius: 8px; font-size: 13px; max-width: 88%; line-height: 1.35; }
+    .lilo { background: #222238; color: #f0f0f8; align-self: flex-start; border-left: 3px solid #4ecca3; }
+    .lilo-alerta { border-left-color: #ffb703; color: #ffe8a3; }
+    .user { background: #e94560; color: #fff; align-self: flex-end; }
+    .input-row { display: flex; gap: 6px; }
+    input { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #353552; background: #161626; color: #fff; font-size: 14px; }
+    .btn-mic { background: #23233a; color: #4ecca3; border: 1px solid #4ecca3; border-radius: 8px; padding: 0 12px; font-size: 16px; cursor: pointer; }
+    .btn-mic.activo { background: #e94560; color: #fff; border-color: #e94560; }
+    .btn-send { background: #e94560; color: #fff; border: none; border-radius: 8px; padding: 0 14px; font-weight: bold; font-size: 14px; cursor: pointer; }
+    .roster-box { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .badge-twins { display: inline-block; background: #ffb703; color: #10101c; font-size: 10px; font-weight: bold; padding: 2px 6px; border-radius: 8px; margin-left: 5px; }
+    .fila-roster { font-size: 11px; color: #e6e6f0; background: #222238; padding: 6px 8px; border-radius: 6px; margin-top: 5px; border-left: 2px solid #e94560; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🎙️ Lilo Voz <span id="badgeOido" class="estado-oído">😴 Adormilada</span></h1>
+    <div class="header-btns">
+      <button class="btn-refresh" id="btnVozMute" onclick="alternarVoz()">🔊</button>
+      <button class="btn-refresh" onclick="reiniciarVoz()">↻</button>
+    </div>
+  </header>
+
+  <div class="micro-tabs">
+    <div class="m-tab activa" id="tabJuegoBtn" onclick="cambiarVistaVoz('vistaJuego', this)">💬 Juego (Chat)</div>
+    <div class="m-tab" id="tabRosterBtn" onclick="cambiarVistaVoz('vistaRoster', this)">🔍 Roster (Global)</div>
+  </div>
+
+  <div id="vistaJuego" class="vista-micro activa">
+    <div class="marcador">
+      <div class="marcador-fila"><div>Team: <span id="mTeam">—</span></div><div>Dugout: <span id="mDugout">—</span></div></div>
+      <div class="marcador-fila"><div>🏏 Batter Up: <span id="mBatter" class="batter">—</span></div><div style="color:#9a9ab8; font-size:11px;" id="mRol">Rol: —</div></div>
+      <div class="cols-mini" id="mCols">Di "Lilo, despierta" o toca un equipo</div>
+    </div>
+    <div class="seccion-label">🚿 Showers (Toca para activar)</div>
+    <div id="listaShowers" class="showers-grid">Cargando...</div>
+    <div id="chatBox" class="chat-box"></div>
+    <div class="input-row">
+      <button class="btn-mic" id="btnMic" onclick="activarOidoManual()" title="Activar oído">🎤</button>
+      <input type="text" id="txtInput" placeholder="Habla o escribe..." onkeydown="if(event.key==='Enter') enviarManual()">
+      <button class="btn-send" onclick="enviarManual()">Ir</button>
+    </div>
+  </div>
+
+  <div id="vistaRoster" class="vista-micro">
+    <div class="seccion-label">🔍 Rastreo Global en Todos los Teams</div>
+    <div class="input-row">
+      <input type="text" id="txtRosterVoz" placeholder="Nombre, CURP, correo..." onkeydown="if(event.key==='Enter') ejecutarRosterVoz()">
+      <button class="btn-send" id="btnRosterVoz" onclick="ejecutarRosterVoz()">Buscar</button>
+    </div>
+    <div id="resultadosRosterVoz" class="roster-box"></div>
+  </div>
+
+  <script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbwU5iQkKbdu3QM_INQBQ4Wxvw2qznTAgA230OuLHf9AkGo_QkFYveTjvbh5rzVSsQts/exec";
+    
+    async function llamarGAS(accion, params = {}) {
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        body: JSON.stringify({ accion, ...params }),
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+      });
+      return await res.json();
+    }
+
+    let vestidores = [], equiposEnChoque = [], columnasEnChoque = [];
+    let estado = { paso: 0, team: "", dugout: "", modo: "", batter: "", cols: [] };
+    let liloDespierta = false, vozActiva = true;
+    let reconocimiento = null, escuchandoAhora = false, hablandoAhora = false;
+    const normM = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+
+    function cambiarVistaVoz(idVista, btn) {
+      document.querySelectorAll('.vista-micro').forEach(el => el.classList.remove('activa'));
+      document.querySelectorAll('.m-tab').forEach(el => el.classList.remove('activa'));
+      document.getElementById(idVista).classList.add('activa');
+      btn.classList.add('activa');
+    }
+
+    function alternarVoz() {
+      vozActiva = !vozActiva;
+      document.getElementById('btnVozMute').innerText = vozActiva ? "🔊" : "🔇";
+      if (!vozActiva) window.speechSynthesis.cancel();
+    }
+
+    function actualizarBadgeOido(texto, clase) {
+      const b = document.getElementById('badgeOido');
+      b.innerText = texto;
+      b.className = 'estado-oído ' + (clase || '');
+    }
+
+    function liloHabla(texto, omitirResumen) {
+      if (!vozActiva || !('speechSynthesis' in window)) { reanudarOido(); return; }
+      hablandoAhora = true;
+      if (reconocimiento && escuchandoAhora) { try { reconocimiento.stop(); } catch (e) {} }
+      window.speechSynthesis.cancel();
+      let textoParaLeer = texto.replace(/[^\w\sáéíóúüñÁÉÍÓÚÜÑ.,;:¿?¡!()-]/g, '');
+      if (!omitirResumen && textoParaLeer.length > 220) textoParaLeer = "¡Oh cielos! Hay demasiados datos aquí, ve a la pantalla y ayúdame.";
+      const utter = new SpeechSynthesisUtterance(textoParaLeer);
+      utter.lang = 'es-MX'; utter.pitch = 1.18; utter.rate = 1.08;
+      
+      const timeoutTTS = setTimeout(() => { hablandoAhora = false; reanudarOido(); }, 8000);
+      utter.onend = () => { clearTimeout(timeoutTTS); hablandoAhora = false; setTimeout(reanudarOido, 450); };
+      utter.onerror = () => { clearTimeout(timeoutTTS); hablandoAhora = false; setTimeout(reanudarOido, 500); };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function logChat(txt, tipo, hablar = false, omitirResumen = false) {
+      const box = document.getElementById('chatBox');
+      const d = document.createElement('div');
+      d.className = 'msg ' + tipo;
+      if (txt.includes("Tagged out") || txt.includes("Hawker") || txt.includes("Seventh-inning")) d.classList.add('lilo-alerta');
+      d.innerText = txt;
+      box.appendChild(d);
+      box.scrollTop = box.scrollHeight;
+      if (hablar && tipo === 'lilo') liloHabla(txt, omitirResumen);
+    }
+
+    function pintarMarcador() {
+      document.getElementById('mTeam').innerText = estado.team || "—";
+      document.getElementById('mDugout').innerText = estado.dugout || "—";
+      document.getElementById('mBatter').innerText = estado.batter || "—";
+      document.getElementById('mRol').innerText = "Rol: " + (estado.modo || "—");
+      document.getElementById('mCols').innerText = estado.cols.length ? "Cols: " + estado.cols.join(" | ") : "Di 'Lilo, despierta' o toca un equipo";
+    }
+
+    async function cargarShowersVoz() {
+      try {
+        const res = await llamarGAS('obtenerShowers', {});
+        vestidores = res || [];
+        const cont = document.getElementById('listaShowers');
+        if (!vestidores.length) { cont.innerHTML = "Sin equipos en vestidores."; return; }
+        cont.innerHTML = vestidores.map((item, idx) => `
+          <div class="card-shower" onclick="tocarShower(${idx})">
+            <div class="card-top"><span>${item.dugout}</span><span class="card-team">${item.team}</span></div>
+            <div class="card-cols">${item.columnas.join(", ")}</div>
+          </div>
+        `).join("");
+      } catch (e) { console.error(e); }
+    }
+
+    function tocarShower(idx) {
+      const item = vestidores[idx];
+      liloDespierta = true; equiposEnChoque = []; columnasEnChoque = [];
+      estado = { paso: 2, team: item.team, dugout: item.dugout, modo: "", batter: "", cols: item.columnas };
+      pintarMarcador();
+      cambiarVistaVoz('vistaJuego', document.getElementById('tabJuegoBtn'));
+      document.getElementById('chatBox').innerHTML = "";
+      logChat(`Dugout ${item.dugout} (${item.team}) en el campo. ¿Modo Detective o Científico?`, "lilo", true);
+    }
+
+    function reiniciarVoz() {
+      equiposEnChoque = []; columnasEnChoque = [];
+      estado = { paso: 0, team: "", dugout: "", modo: "", batter: "", cols: [] };
+      document.getElementById('chatBox').innerHTML = "";
+      pintarMarcador();
+      logChat("Toca el micrófono 🎤 una vez para activar el oído, luego di: 'Lilo, despierta'.", "lilo", false);
+    }
+
+    function iniciarMotorOido() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) { logChat("Este navegador no soporta reconocimiento de voz. Usa Chrome.", "lilo"); return; }
+      reconocimiento = new SpeechRec();
+      reconocimiento.lang = 'es-MX'; reconocimiento.continuous = false; reconocimiento.interimResults = false;
+
+      reconocimiento.onstart = () => {
+        escuchandoAhora = true;
+        document.getElementById('btnMic').classList.add('activo');
+        actualizarBadgeOido(liloDespierta ? "🎙️ Escuchando" : "😴 Esperando 'Lilo, despierta'", liloDespierta ? "escuchando" : "");
+      };
+
+      reconocimiento.onend = () => {
+        escuchandoAhora = false;
+        document.getElementById('btnMic').classList.remove('activo');
+        setTimeout(reanudarOido, 400);
+      };
+
+      reconocimiento.onerror = (e) => {
+        escuchandoAhora = false; hablandoAhora = false;
+        document.getElementById('btnMic').classList.remove('activo');
+        console.warn('Mic error:', e.error);
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+          actualizarBadgeOido("🚫 Micrófono bloqueado", "");
+          logChat("El navegador bloqueó el micrófono. Revisa permisos.", "lilo");
+          return;
+        }
+        setTimeout(reanudarOido, 800);
+      };
+
+      reconocimiento.onresult = (evento) => {
+        const transcript = evento.results[0][0].transcript.trim();
+        if (transcript) procesarEntrada(transcript, true);
+      };
+    }
+
+    function activarOidoManual() {
+      if (!reconocimiento) iniciarMotorOido();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      hablandoAhora = false;
+      if (escuchandoAhora) { try { reconocimiento.stop(); } catch (e) {} escuchandoAhora = false; }
+      setTimeout(reanudarOido, 300);
+    }
+
+    function reanudarOido() {
+      if (!reconocimiento || hablandoAhora || escuchandoAhora) return;
+      try { reconocimiento.start(); } catch (e) { console.warn('start falló:', e); setTimeout(reanudarOido, 600); }
+    }
+
+    function enviarManual() {
+      const inp = document.getElementById('txtInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = ""; liloDespierta = true;
+      procesarEntrada(val, false);
+    }
+
+    async function procesarEntrada(texto, vinoPorVoz) {
+      const cmd = normM(texto);
+      if (cmd.includes("lilo despierta") || cmd.includes("despierta lilo") || cmd === "despierta") {
+        liloDespierta = true; estado.paso = 0;
+        cambiarVistaVoz('vistaJuego', document.getElementById('tabJuegoBtn'));
+        logChat(texto, "user"); logChat("¡Vale, vamos allá! ¿Cuenta Roster o Chat?", "lilo", true);
+        return;
+      }
+      if (cmd.includes("lilo descansa") || cmd.includes("descansa lilo") || cmd.includes("duerme lilo")) {
+        liloDespierta = false; actualizarBadgeOido("😴 Adormilada", "");
+        logChat(texto, "user"); logChat("Okay, aquí me quedo calladita.", "lilo", true);
+        return;
+      }
+      if (vinoPorVoz && !liloDespierta) return;
+      logChat(texto, "user");
+      
+      if (cmd.includes("cambio de dugout") || cmd.includes("cambio de dogout") || cmd.includes("cambiar dugout")) {
+        equiposEnChoque = []; columnasEnChoque = [];
+        estado = { paso: 1, team: "", dugout: "", modo: "", batter: "", cols: [] };
+        pintarMarcador(); logChat("Listo. ¿Qué dugout abrimos?", "lilo", true); return;
+      }
+      if (cmd.includes("cambio de rol") || cmd.includes("cambiar rol")) {
+        estado.paso = 2; estado.modo = ""; estado.batter = ""; pintarMarcador();
+        logChat("¿Modo Detective o Científico?", "lilo", true); return;
+      }
+      if (cmd.includes("cambio de bateo") || cmd.includes("cambiar bateo")) {
+        estado.paso = 3; estado.batter = ""; pintarMarcador();
+        logChat("¿Qué columna va a la caja de bateo?", "lilo", true); return;
+      }
+      
+      if (estado.paso === 0) {
+        if (cmd.includes("roster")) {
+          estado.paso = 0.5; cambiarVistaVoz('vistaRoster', document.getElementById('tabRosterBtn'));
+          logChat("¡Listo, abrimos Roster! ¿A quién rastreamos?", "lilo", true);
+        } else if (cmd.includes("chat") || cmd.includes("juego")) {
+          estado.paso = 1; cambiarVistaVoz('vistaJuego', document.getElementById('tabJuegoBtn'));
+          logChat("¡Listo! ¿Qué dugout abrimos?", "lilo", true);
+        } else logChat("Dime si vamos a Roster o Chat.", "lilo", true);
+      } else if (estado.paso === 0.5) {
+        document.getElementById('txtRosterVoz').value = texto;
+        ejecutarRosterVoz(texto);
+        estado.paso = 0;
+      } else if (estado.paso === 1) {
+        logChat("Verificando base...", "lilo", false);
+        const res = await llamarGAS('detectarTaggedOut', { nombreDugout: texto });
+        if (res.estado === "ninguno") logChat(`No encontré el dugout ${texto}.`, "lilo", true);
+        else if (res.estado === "unico") {
+          const c = res.caddy;
+          estado = { paso: 2, team: c.team, dugout: c.dugout, modo: "", batter: "", cols: c.columnas };
+          pintarMarcador(); logChat(`Dugout ${c.dugout} seleccionado. ¿Modo Detective o Científico?`, "lilo", true);
+        } else if (res.estado === "tagged_out") {
+          equiposEnChoque = res.equipos; estado.paso = 1.5;
+          logChat(`Tagged out: tengo dos hojas llamadas ${texto}, en ${res.equipos.map(e => e.team).join(" o ")}. ¿Cuál abrimos?`, "lilo", true);
+        }
+      } else if (estado.paso === 1.5) {
+        const elegido = equiposEnChoque.find(e => normM(e.team).includes(cmd) || cmd.includes(normM(e.team)));
+        if (!elegido) { logChat(`Dime si abrimos ${equiposEnChoque.map(e => e.team).join(" o ")}.`, "lilo", true); return; }
+        equiposEnChoque = [];
+        estado = { paso: 2, team: elegido.team, dugout: elegido.dugout, modo: "", batter: "", cols: elegido.columnas };
+        pintarMarcador(); logChat(`Abriendo ${elegido.dugout} en ${elegido.team}. ¿Modo Detective o Científico?`, "lilo", true);
+      } else if (estado.paso === 2) {
+        if (cmd.includes("detective")) estado.modo = "detective";
+        else if (cmd.includes("cientifico")) estado.modo = "cientifico";
+        else { logChat("Dime si entro en modo Detective o Científico.", "lilo", true); return; }
+        estado.paso = 2.5; pintarMarcador();
+        logChat(`Modo ${estado.modo}. ¿Quieres escuchar el Shower Caddy antes de elegir la caja de bateo?`, "lilo", true);
+      } else if (estado.paso === 2.5) {
+        estado.paso = 3;
+        if (cmd.startsWith("si") || cmd.includes("shower") || cmd.includes("claro") || cmd.includes("dime")) {
+          logChat(`Shower Caddy: ${estado.cols.join(", ") || "sin columnas"}. ¿Qué columna va a la caja de bateo?`, "lilo", true);
+        } else logChat("¿Qué columna va a la caja de bateo?", "lilo", true);
+      } else if (estado.paso === 3) {
+        const res = await llamarGAS('detectarHawker', { team: estado.team, dugout: estado.dugout, nombreColumna: texto });
+        if (res.estado === "ninguna") logChat(`No encuentro ${texto} en este Shower Caddy.`, "lilo", true);
+        else if (res.estado === "unica") confirmarColumnaVoz(res.columna);
+        else if (res.estado === "hawker") {
+          columnasEnChoque = res.opciones; estado.paso = 3.5;
+          logChat(`Hawker: hay columnas parecidas, ${res.opciones.join(" o ")}. ¿Cuál ponemos al bat?`, "lilo", true);
+        }
+      } else if (estado.paso === 3.5) {
+        const elegida = columnasEnChoque.find(c => normM(c).includes(cmd) || cmd.includes(normM(c)));
+        if (!elegida) { logChat(`Dime cuál ponemos al bat: ${columnasEnChoque.join(" o ")}.`, "lilo", true); return; }
+        confirmarColumnaVoz(elegida);
+      } else if (estado.paso === 4) {
+        const jugada = construirJugadaVoz(texto);
+        logChat("Consultando...", "lilo", false);
+        const res = await llamarGAS('ejecutarJugadaLilo', { jugada });
+        logChat(res.respuesta || res, "lilo", true);
+      }
+    }
+
+    async function confirmarColumnaVoz(col) {
+      columnasEnChoque = []; estado.batter = col; estado.paso = 4; pintarMarcador();
+      const res = await llamarGAS('ejecutarJugadaLilo', {
+        jugada: { fraseOriginal: col, modo: "muestra", team: estado.team, dugout: estado.dugout, cajaBateo: estado.batter }
+      });
+      const ayuda = estado.modo === "detective" ? "Dime qué buscamos y qué dato quieres." : "Dime qué cálculo hago: contar, listar, suma o promedio.";
+      logChat(`${res.respuesta} ${ayuda}`, "lilo", true);
+    }
+
+    function construirJugadaVoz(texto) {
+      const base = { fraseOriginal: texto, modo: estado.modo, team: estado.team, dugout: estado.dugout, cajaBateo: estado.batter, filtroCol: "", filtroVal: "" };
+      if (estado.modo === "detective") {
+        let limpio = texto.replace(/\b(dime su|quiero su|dame su|su|sus|dime|quiero)\b/gi, ":");
+        const partes = limpio.split(":");
+        base.valor = (partes[0] || "").trim();
+        base.atrapar = partes[1] ? partes[1].split(/,| y /i).map(s => s.trim()).filter(Boolean) : [];
+      } else {
+        const partesDonde = texto.split(/donde/i);
+        const palabras = partesDonde[0].trim().split(" ");
+        base.operacion = palabras[0];
+        base.valor = palabras.slice(1).join(" ").trim();
+        if (partesDonde[1]) {
+          const cond = partesDonde[1].split(/sea|es|=/i);
+          if (cond.length >= 2) { base.filtroCol = cond[0].trim(); base.filtroVal = cond[1].trim(); }
+        }
+      }
+      return base;
+    }
+
+    async function ejecutarRosterVoz(terminoHablado) {
+      const q = terminoHablado || document.getElementById('txtRosterVoz').value.trim();
+      if (!q) return;
+      const cont = document.getElementById('resultadosRosterVoz');
+      cont.innerHTML = "⏳ Barriendo todos los Teams y Dugouts...";
+      const res = await llamarGAS('buscarEnRoster', { termino: q });
+      if (!res.length) {
+        cont.innerHTML = `<div class="card-shower">Sin coincidencias globales para "${q}".</div>`;
+        logChat(`No encontré a ${q} en ningún equipo.`, "lilo", true);
+        return;
+      }
+      cont.innerHTML = res.map(grupo => `
+        <div class="card-shower">
+          <div class="card-top"><span style="color:#4ecca3;">${grupo.team} — ${grupo.dugout} (${grupo.cantidad}) ${grupo.twins ? '<span class="badge-twins">👯 I have twins</span>' : ''}</span></div>
+          ${grupo.filas.map(f => `<div class="fila-roster">${f}</div>`).join("")}
+        </div>
+      `).join("");
+      const resumenVerdes = res.map(g => `${g.team} ${g.dugout} con ${g.cantidad} ${g.twins ? 'gemelos' : 'resultado'}`).join("; ");
+      logChat(`Encontré a ${q} en: ${resumenVerdes}. ¡A por ellos en la pantalla, tío!`, "lilo", true, true);
+    }
+
+    window.onload = () => {
+      reiniciarVoz(); cargarShowersVoz(); iniciarMotorOido();
+    };
+  </script>
+</body>
+</html>
